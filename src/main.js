@@ -49,6 +49,7 @@ function deleteSelected(){if(!selectedId)return;commit(next=>{const page=next.pa
 function moveSelected(direction){const blocks=activeBlocks(),index=blocks.findIndex(block=>block.id===selectedId),target=index+direction;if(index<0||target<0||target>=blocks.length)return;commit(next=>{const list=next.pages.find(page=>page.id===next.activePageId).blocks;const item=list.splice(index,1)[0];list.splice(target,0,item);});}
 function reorderBlocks(sourceId,targetId){const blocks=activeBlocks(),from=blocks.findIndex(block=>block.id===sourceId),to=blocks.findIndex(block=>block.id===targetId);if(from<0||to<0||from===to)return;commit(next=>{const list=next.pages.find(page=>page.id===next.activePageId).blocks;const item=list.splice(from,1)[0];list.splice(to,0,item);});selectedId=sourceId;render();}
 history=createHistory(project,state=>{project=state;replaceProject(state);persist();render();});
+persist();
 renderComponentList(componentList,addBlock);render();
 $("#component-search").addEventListener("input",event=>renderComponentList(componentList,addBlock,event.target.value));
 projectNameInput.addEventListener("change",()=>commit(next=>{next.name=projectNameInput.value.trim()||"Untitled website";}));
