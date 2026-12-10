@@ -1,7 +1,11 @@
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
-function safeLink(value = "") {\n  const target = String(value).trim();\n  return /^(https?:\\/\\/|mailto:|tel:|\\/|#)/i.test(target) ? target : "#";\n}\nfunction safeImageSource(value = "") {
+function safeLink(value = "") {
+  const target = String(value).trim();
+  return target.startsWith("#") || target.startsWith("/") || /^(https?:|mailto:|tel:)/i.test(target) ? target : "#";
+}
+function safeImageSource(value = "") {
   const source = String(value).trim();
   return /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(source) ? source : "";
 }
