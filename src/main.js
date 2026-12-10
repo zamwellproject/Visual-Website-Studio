@@ -59,7 +59,7 @@ document.addEventListener("pointerup",()=>{
  const session=resizeSession;resizeSession=null;document.body.classList.remove("is-resizing");
  const width=Number.parseFloat(session.object.style.width)||session.startWidth/session.parentWidth*100;
  const height=session.mode==="x"?session.startMinHeight:(Number.parseFloat(session.object.style.minHeight)||session.startMinHeight);
- const transform=session.object.style.transform.match(/translate\\((-?[0-9.]+)px,\\s*(-?[0-9.]+)px\\)/);
+ const transform=session.object.style.transform.match(/translate\((-?[0-9.]+)px,\s*(-?[0-9.]+)px\)/);
  const offsetX=transform?Number(transform[1]):session.startOffsetX,offsetY=transform?Number(transform[2]):session.startOffsetY;
  commit(next=>{const block=next.pages.find(page=>page.id===next.activePageId).blocks.find(item=>item.id===session.id);if(block){if(session.kind==="move"){block.offsetX=Math.round(offsetX);block.offsetY=Math.round(offsetY);}else{if(session.mode!=="y")block.widthPercent=Math.round(width*10)/10;if(session.mode!=="x")block.minHeight=Math.round(height);}}});
 });
