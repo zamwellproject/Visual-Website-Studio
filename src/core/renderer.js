@@ -1,7 +1,7 @@
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
-function safeImageSource(value = "") {
+function safeLink(value = "") {\n  const target = String(value).trim();\n  return /^(https?:\\/\\/|mailto:|tel:|\\/|#)/i.test(target) ? target : "#";\n}\nfunction safeImageSource(value = "") {
   const source = String(value).trim();
   return /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(source) ? source : "";
 }
@@ -11,7 +11,7 @@ export function renderBlock(block, selectedId = null) {
   const style = `style="background:${escapeHTML(block.background || "#ffffff")};color:${escapeHTML(block.color || "#20211f")};text-align:${escapeHTML(block.textAlign || "left")};padding-top:${Number(block.paddingTop ?? 48)}px;padding-bottom:${Number(block.paddingBottom ?? 48)}px"`;
   let content = "";
   switch (block.type) {
-    case "hero": content = `<div class="site-hero" ${style}><h1>${escapeHTML(block.title)}</h1><p>${escapeHTML(block.body)}</p><a class="site-cta" href="${escapeHTML(block.buttonUrl || "#")}">${escapeHTML(block.button)}</a></div>`; break;
+    case "hero": content = `<div class="site-hero" ${style}><h1>${escapeHTML(block.title)}</h1><p>${escapeHTML(block.body)}</p><a class="site-cta" href="${escapeHTML(safeLink(block.buttonUrl || "#"))}">${escapeHTML(block.button)}</a></div>`; break;
     case "text": content = `<div class="site-text" ${style}><h2>${escapeHTML(block.title)}</h2><p>${escapeHTML(block.body)}</p></div>`; break;
     case "features": content = `<div class="site-features" ${style}><h2>${escapeHTML(block.title)}</h2><div class="feature-grid">${(block.items || []).map(item => `<article class="feature-card"><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.body)}</p></article>`).join("")}</div></div>`; break;
     case "image": {
