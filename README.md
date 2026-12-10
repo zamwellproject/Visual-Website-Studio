@@ -1,6 +1,6 @@
 # Visual Website Studio
 
-A lightweight, section-based visual website editor built with HTML, CSS and native JavaScript ES modules. Designed for static hosting, including GitHub Pages.
+A lightweight visual website editor built with HTML, CSS and native JavaScript ES modules. Designed for static hosting, including GitHub Pages.
 
 ## Run locally
 Serve this directory with any static file server, for example:
@@ -13,15 +13,18 @@ Serve this directory with any static file server, for example:
 4. Wait for the deployment check to finish.
 
 ## Included
-- Hero, text, feature grid, image placeholder and footer sections
+- Multiple local projects with create, duplicate, rename and delete workflows
+- Multiple pages per project with add, rename, duplicate, delete and page switching
+- Automatic migration from the previous single-page project format
+- Hero, text, feature grid, image and footer sections
 - Section selection, property editing, drag-to-reorder and deletion
 - Image URL or local image upload (up to 1.2 MB)
-- Per-section text alignment and vertical spacing controls
+- Per-section text alignment, colors and vertical spacing controls
 - Keyboard shortcuts: Ctrl/Cmd + Z and Ctrl/Cmd + Shift + Z
 - Desktop, tablet and mobile canvas widths
 - Undo/redo history
 - Local browser persistence
-- HTML/CSS export
+- HTML/CSS export for the currently selected page
 
-## Current scope
-This is the first working foundation, not yet a full freeform design platform. It currently has no multi-page routing, asset library/image upload, drag-and-drop positioning, cloud projects, accounts or collaboration. Project data is stored in the current browser only.
+## Current limitations
+Projects and uploaded assets are stored in the current browser only. There is no account system, cloud sync, collaboration or shared asset library. Page navigation is managed in the editor; exported pages are currently downloaded one at a time and do not yet include a generated multi-page navigation system or ZIP package. Real browser/device testing and GitHub Pages deployment verification are still required.
