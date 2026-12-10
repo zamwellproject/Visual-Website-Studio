@@ -60,3 +60,6 @@ body.is-resizing,body.is-resizing *{cursor:nwse-resize!important;user-select:non
 @media(max-width:760px){.hero-layout{grid-template-columns:1fr;gap:28px;padding:42px 26px}.hero-art{min-height:260px}.hero-copy h1{font-size:48px}.features-heading{display:block}.features-heading .content-eyebrow{margin:0 0 15px}.feature-grid{grid-template-columns:1fr}.feature-card,.feature-card+.feature-card{min-height:0;padding:20px 0;border-left:0;border-bottom:1px solid #cfcabd}.feature-index{margin-bottom:12px}.site-footer{align-items:flex-start;flex-direction:column}.canvas-selection-tools{inset:0}}
 
 .move-handle{position:absolute;top:-23px;right:0;min-height:20px;padding:0 8px;border:0;background:#285c4d;color:#fff;font:700 8px/20px var(--font);letter-spacing:.12em;pointer-events:auto;cursor:move;touch-action:none}.site-section.selected .move-handle:hover{background:#1f4b3e}
+
+.site-section.selected{outline:0}.site-section.selected:before{display:none}
+.canvas-object>.canvas-selection-tools{inset:0}
