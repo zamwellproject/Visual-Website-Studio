@@ -30,11 +30,11 @@ function render(){
     section.addEventListener("drop",event=>{event.preventDefault();const targetId=section.dataset.blockId;if(draggedId&&targetId&&draggedId!==targetId)reorderBlocks(draggedId,targetId);});
     section.addEventListener("dragend",()=>{draggedId=null;section.classList.remove("is-dragging");});
   });
-  canvas.querySelectorAll("[data-resize]").forEach(handle=>handle.addEventListener("pointerdown",event=>{
+  canvas.querySelectorAll("[data-resize],[data-move]").forEach(handle=>handle.addEventListener("pointerdown",event=>{
     event.preventDefault();event.stopPropagation();
     const object=handle.closest(".site-section")?.querySelector(".canvas-object");if(!object)return;
     const parent=object.parentElement.getBoundingClientRect(),rect=object.getBoundingClientRect();
-    resizeSession={id:object.dataset.objectId,mode:handle.dataset.resize,startX:event.clientX,startY:event.clientY,parentWidth:parent.width,startWidth:rect.width,startHeight:rect.height,object};
+    resizeSession={id:object.dataset.objectId,kind:handle.dataset.move!==undefined?"move":"resize",mode:handle.dataset.resize,startX:event.clientX,startY:event.clientY,parentWidth:parent.width,startWidth:rect.width,startHeight:rect.height,startMinHeight:Number.parseFloat(object.style.minHeight)||0,startOffsetX:Number(object.dataset.offsetX||0),startOffsetY:Number(object.dataset.offsetY||0),object};
     handle.setPointerCapture?.(event.pointerId);
     document.body.classList.add("is-resizing");
   }));
@@ -45,6 +45,10 @@ function commit(mutator){const next=structuredClone(project);mutator(next);histo
 function attachProject(next){project=next;activeProjectId=next.id;selectedId=null;document.addEventListener("pointermove",event=>{
  if(!resizeSession)return;
  const dx=event.clientX-resizeSession.startX,dy=event.clientY-resizeSession.startY;
+ if(resizeSession.kind==="move"){
+  resizeSession.object.style.transform="translate("+(resizeSession.startOffsetX+dx)+"px, "+(resizeSession.startOffsetY+dy)+"px)";
+  return;
+ }
  const width=Math.max(30,Math.min(100,(resizeSession.startWidth+dx)/resizeSession.parentWidth*100));
  const height=Math.max(0,resizeSession.startHeight+dy);
  if(resizeSession.mode==="x"||resizeSession.mode==="both")resizeSession.object.style.width=width+"%";
@@ -54,8 +58,10 @@ document.addEventListener("pointerup",()=>{
  if(!resizeSession)return;
  const session=resizeSession;resizeSession=null;document.body.classList.remove("is-resizing");
  const width=Number.parseFloat(session.object.style.width)||session.startWidth/session.parentWidth*100;
- const height=Number.parseFloat(session.object.style.minHeight)||0;
- commit(next=>{const block=next.pages.find(page=>page.id===next.activePageId).blocks.find(item=>item.id===session.id);if(block){block.widthPercent=Math.round(width*10)/10;block.minHeight=Math.round(height);}});
+ const height=session.mode==="x"?session.startMinHeight:(Number.parseFloat(session.object.style.minHeight)||session.startMinHeight);
+ const transform=session.object.style.transform.match(/translate\\((-?[0-9.]+)px,\\s*(-?[0-9.]+)px\\)/);
+ const offsetX=transform?Number(transform[1]):session.startOffsetX,offsetY=transform?Number(transform[2]):session.startOffsetY;
+ commit(next=>{const block=next.pages.find(page=>page.id===next.activePageId).blocks.find(item=>item.id===session.id);if(block){if(session.kind==="move"){block.offsetX=Math.round(offsetX);block.offsetY=Math.round(offsetY);}else{if(session.mode!=="y")block.widthPercent=Math.round(width*10)/10;if(session.mode!=="x")block.minHeight=Math.round(height);}}});
 });
 history=createHistory(project,state=>{project=state;replaceProject(state);persist();render();});persist();render();}
 function switchPage(id){if(!project.pages.some(page=>page.id===id))return;const next=structuredClone(project);next.activePageId=id;selectedId=null;history.commit(next);}
