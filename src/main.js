@@ -7,7 +7,7 @@ import {renderComponentList,renderProperties} from "./ui/components.js";
 const $=selector=>document.querySelector(selector);
 const canvas=$("#site-canvas"),componentList=$("#component-list"),propertiesPanel=$("#properties-panel"),projectNameInput=$("#project-name"),saveStatus=$("#save-status");
 let workspace=loadWorkspace(),projects=workspace.projects,activeProjectId=workspace.activeProjectId;
-let project=projects.find(item=>item.id===activeProjectId)||projects[0],selectedId=null,previewMode=false,draggedId=null,history;
+let project=projects.find(item=>item.id===activeProjectId)||projects[0],selectedId=null,previewMode=false,draggedId=null,history,resizeSession=null;
 const activePage=()=>project.pages.find(page=>page.id===project.activePageId)||project.pages[0];
 const activeBlocks=()=>activePage().blocks;
 function persist(){const saved=saveWorkspace(projects,activeProjectId);saveStatus.textContent=saved?"Saved locally":"Storage full — export a backup";return saved;}
@@ -30,11 +30,34 @@ function render(){
     section.addEventListener("drop",event=>{event.preventDefault();const targetId=section.dataset.blockId;if(draggedId&&targetId&&draggedId!==targetId)reorderBlocks(draggedId,targetId);});
     section.addEventListener("dragend",()=>{draggedId=null;section.classList.remove("is-dragging");});
   });
+  canvas.querySelectorAll("[data-resize]").forEach(handle=>handle.addEventListener("pointerdown",event=>{
+    event.preventDefault();event.stopPropagation();
+    const object=handle.closest(".site-section")?.querySelector(".canvas-object");if(!object)return;
+    const parent=object.parentElement.getBoundingClientRect(),rect=object.getBoundingClientRect();
+    resizeSession={id:object.dataset.objectId,mode:handle.dataset.resize,startX:event.clientX,startY:event.clientY,parentWidth:parent.width,startWidth:rect.width,startHeight:rect.height,object};
+    handle.setPointerCapture?.(event.pointerId);
+    document.body.classList.add("is-resizing");
+  }));
   renderProperties(propertiesPanel,activeBlocks().find(block=>block.id===selectedId),updateProperty,deleteSelected,moveSelected);
   $("#undo-button").disabled=!history.canUndo();$("#redo-button").disabled=!history.canRedo();
 }
 function commit(mutator){const next=structuredClone(project);mutator(next);history.commit(next);}
-function attachProject(next){project=next;activeProjectId=next.id;selectedId=null;history=createHistory(project,state=>{project=state;replaceProject(state);persist();render();});persist();render();}
+function attachProject(next){project=next;activeProjectId=next.id;selectedId=null;document.addEventListener("pointermove",event=>{
+ if(!resizeSession)return;
+ const dx=event.clientX-resizeSession.startX,dy=event.clientY-resizeSession.startY;
+ const width=Math.max(30,Math.min(100,(resizeSession.startWidth+dx)/resizeSession.parentWidth*100));
+ const height=Math.max(0,resizeSession.startHeight+dy);
+ if(resizeSession.mode==="x"||resizeSession.mode==="both")resizeSession.object.style.width=width+"%";
+ if(resizeSession.mode==="y"||resizeSession.mode==="both")resizeSession.object.style.minHeight=height+"px";
+});
+document.addEventListener("pointerup",()=>{
+ if(!resizeSession)return;
+ const session=resizeSession;resizeSession=null;document.body.classList.remove("is-resizing");
+ const width=Number.parseFloat(session.object.style.width)||session.startWidth/session.parentWidth*100;
+ const height=Number.parseFloat(session.object.style.minHeight)||0;
+ commit(next=>{const block=next.pages.find(page=>page.id===next.activePageId).blocks.find(item=>item.id===session.id);if(block){block.widthPercent=Math.round(width*10)/10;block.minHeight=Math.round(height);}});
+});
+history=createHistory(project,state=>{project=state;replaceProject(state);persist();render();});persist();render();}
 function switchPage(id){if(!project.pages.some(page=>page.id===id))return;const next=structuredClone(project);next.activePageId=id;selectedId=null;history.commit(next);}
 function addPage(){const name=prompt("Nama halaman baru:","New page");if(!name||!name.trim())return;const page=createPage(name.trim()),next=structuredClone(project);let base=page.slug,slug=base,n=2;while(next.pages.some(item=>item.slug===slug))slug=base+"-"+n++;page.slug=slug;next.pages.push(page);next.activePageId=page.id;selectedId=null;history.commit(next);toast("Page created");}
 function renamePage(){const page=activePage(),name=prompt("Nama halaman:",page.name);if(!name||!name.trim())return;const next=structuredClone(project),target=next.pages.find(item=>item.id===page.id);target.name=name.trim();const base=name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"page";let slug=base,n=2;while(next.pages.some(item=>item.id!==target.id&&item.slug===slug))slug=base+"-"+n++;target.slug=slug;history.commit(next);}
