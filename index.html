@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171917">
+  <meta name="description" content="Visual Website Studio — browser-based website builder.">
+  <title>Visual Website Studio</title>
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Visual Website Studio home"><span class="brand-mark">V</span><span>Visual Studio</span></a>
+      <div class="project-name-wrap">
+        <input id="project-name" class="project-name" aria-label="Project name" value="Untitled website">
+        <span id="save-status" class="save-status" role="status">Saved locally</span>
+      </div>
+      <div class="top-actions">
+        <button class="button button-quiet" id="undo-button" title="Undo" disabled>Undo</button>
+        <button class="button button-quiet" id="redo-button" title="Redo" disabled>Redo</button>
+        <button class="button button-quiet" id="save-button">Save</button>
+        <button class="button button-primary" id="export-button">Export website</button>
+      </div>
+    </header>
+    <main class="workspace">
+      <aside class="panel left-panel" aria-label="Components">
+        <div class="panel-heading"><div><p class="eyebrow">BUILD</p><h1>Elements</h1></div></div>
+        <div class="panel-content">
+          <label class="field-label" for="component-search">Add a section</label>
+          <input id="component-search" class="text-input" type="search" placeholder="Search elements">
+          <div id="component-list" class="component-list"></div>
+          <div class="panel-note"><strong>Editing tip</strong><p>Select a section on the canvas to edit its content, colors and order.</p></div>
+        </div>
+      </aside>
+      <section class="canvas-area" aria-label="Website canvas">
+        <div class="canvas-toolbar">
+          <div class="canvas-breadcrumb"><span class="status-dot"></span><span>Page editor</span><span class="muted">/</span><strong>Home</strong></div>
+          <div class="device-switcher" role="group" aria-label="Preview size">
+            <button class="device-button active" data-device="desktop" aria-pressed="true">Desktop</button>
+            <button class="device-button" data-device="tablet" aria-pressed="false">Tablet</button>
+            <button class="device-button" data-device="mobile" aria-pressed="false">Mobile</button>
+          </div>
+          <button class="button button-quiet" id="preview-button">Preview</button>
+        </div>
+        <div class="canvas-scroll"><div id="site-canvas" class="site-canvas device-desktop" aria-label="Editable website preview"></div></div>
+      </section>
+      <aside class="panel right-panel" aria-label="Properties">
+        <div class="panel-heading"><div><p class="eyebrow">CUSTOMIZE</p><h2>Properties</h2></div></div>
+        <div id="properties-panel" class="panel-content properties-content">
+          <div class="empty-properties"><div class="empty-icon">↖</div><strong>Select an element</strong><p>Choose a section on the canvas to edit its content and style.</p></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <dialog id="export-dialog" class="export-dialog">
+    <form method="dialog" class="dialog-header"><div><p class="eyebrow">PUBLISH</p><h2>Export your website</h2></div><button class="icon-button" aria-label="Close">×</button></form>
+    <div class="dialog-body">
+      <p>Export a production-ready HTML page and stylesheet. Upload the files to GitHub Pages or any static host.</p>
+      <label class="field-label" for="export-filename">HTML file name</label>
+      <input id="export-filename" class="text-input" value="index.html">
+      <button id="download-export" class="button button-primary button-full">Download website files</button>
+      <p class="microcopy">The exported site requires no server-side runtime or build process.</p>
+    </div>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
