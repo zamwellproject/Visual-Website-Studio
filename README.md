@@ -14,7 +14,10 @@ Serve this directory with any static file server, for example:
 
 ## Included
 - Hero, text, feature grid, image placeholder and footer sections
-- Section selection, property editing, reordering and deletion
+- Section selection, property editing, drag-to-reorder and deletion
+- Image URL or local image upload (up to 1.2 MB)
+- Per-section text alignment and vertical spacing controls
+- Keyboard shortcuts: Ctrl/Cmd + Z and Ctrl/Cmd + Shift + Z
 - Desktop, tablet and mobile canvas widths
 - Undo/redo history
 - Local browser persistence
