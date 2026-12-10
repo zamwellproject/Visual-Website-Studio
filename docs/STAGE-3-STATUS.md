@@ -12,7 +12,7 @@
 
 ## Validation status
 - Source was committed to the main branch.
-- Static syntax validation is being performed for the changed JavaScript modules.
+- Static syntax checks passed for main.js, store.js, renderer.js, exporter.js, components.js and blocks.js.
 - No real browser interaction, mobile Safari, cross-browser, or GitHub Pages deployment test has been completed in this stage.
 
 ## Known limitations
