@@ -21,7 +21,7 @@ function renderProjectControls(){
   $("#delete-page-button").disabled=project.pages.length<=1;
 }
 function render(){
-  projectNameInput.value=project.name;renderProjectControls();const page=activePage();$("#active-page-label").textContent=page.name;
+  projectNameInput.value=project.name;renderProjectControls();const page=activePage();$("#active-page-label").textContent=page.name;$("#export-filename").value=page.slug+".html";
   canvas.innerHTML=renderCanvas({...project,blocks:page.blocks},selectedId);
   canvas.querySelectorAll("[data-block-id]").forEach(section=>{
     section.addEventListener("click",event=>{if(previewMode)return;event.preventDefault();selectedId=section.dataset.blockId;render();});
